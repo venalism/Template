@@ -1,8 +1,10 @@
 # Kompilasi laporan MORRIS IF 26 dengan MiKTeX.
 # powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\compile-latex.ps1
 # Tambahkan -Clean untuk langsung membersihkan atau -KeepAux untuk menyimpan.
+# Tambahkan -Docx untuk membuat salinan Word dari PDF dengan Python dan python-docx.
 [CmdletBinding(DefaultParameterSetName='Clean')]
 param(
+    [switch]$Docx,
     [Parameter(ParameterSetName='Clean')][switch]$Clean,
     [Parameter(ParameterSetName='Keep')][switch]$KeepAux
 )
@@ -15,6 +17,14 @@ $Draft = Join-Path $Build "$TexFile.pdf"
 $Log = Join-Path $Build "$TexFile.log"
 $Pdf = Join-Path $OutputDir 'Templat-MORRIS-IF-26.pdf'
 
+function Export-MorrisDocx {
+    param([string]$SourcePdf, [string]$Destination)
+    $Converter = (Get-Command pdftohtml.exe -CommandType Application).Source
+    $Bundled = Join-Path $env:USERPROFILE '.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe'
+    $Python = if (Test-Path -LiteralPath $Bundled) { $Bundled } else { (Get-Command python.exe).Source }
+    & $Python (Join-Path $PSScriptRoot 'export_docx.py') $Converter $SourcePdf $Destination
+    if ($LASTEXITCODE -ne 0) { throw 'Ekspor DOCX gagal. Periksa pesan di atas.' }
+}
 Push-Location -LiteralPath $PSScriptRoot
 try {
     Write-Host "Kompilasi MORRIS IF 26  |  $TexFile.tex" -ForegroundColor Cyan
@@ -68,6 +78,12 @@ try {
         Write-Host 'Berkas bantu laporan telah dihapus.' -ForegroundColor Green
     }
     else { Write-Host "Berkas bantu disimpan di $Build" }
+    if ($Docx) {
+        $WordFile = Join-Path $PSScriptRoot 'output\docx\Templat-MORRIS-IF-26.docx'
+        Write-Host 'Menyusun DOCX dari hasil XeLaTeX...' -ForegroundColor Yellow
+        Export-MorrisDocx -SourcePdf $Pdf -Destination $WordFile
+        Write-Host "DOCX berhasil dibuat: $WordFile" -ForegroundColor Green
+    }
 }
 catch {
     Write-Host "Gagal: $($_.Exception.Message)" -ForegroundColor Red
