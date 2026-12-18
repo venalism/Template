@@ -1,0 +1,347 @@
+﻿\documentclass[a4paper,12pt]{report}
+\usepackage[left=4cm,right=2.5cm,top=3cm,bottom=3cm,
+            headheight=16pt,headsep=0.8cm,footskip=1.45cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\usepackage{graphicx,array,longtable,booktabs}
+\usepackage{etoolbox,setspace,titlesec,caption,enumitem}
+\usepackage[hidelinks,unicode,hypertexnames=false]{hyperref}
+
+% ======================= 1. IDENTITAS =======================
+\newcommand{\JudulLaporan}{[JUDUL LAPORAN]}
+\newcommand{\NamaAplikasi}{[Nama Aplikasi]}
+\newcommand{\NamaKelompok}{[Nama Kelompok]}
+\newcommand{\ProgramStudi}{[Program Studi]}
+\newcommand{\Institusi}{[Nama Perguruan Tinggi]}
+\newcommand{\Kota}{[Kota]}
+\newcommand{\Tahun}{[Tahun]}
+\newcommand{\Tanggal}{[Tanggal Bulan Tahun]}
+\newcommand{\TanggalSah}{[Tanggal Pengesahan]}
+\newcommand{\Logo}{logo.png}
+
+% Salin atau hapus satu baris \anggota untuk menyesuaikan jumlah penyusun.
+\newcommand{\Anggota}{%
+  \anggota{[Nama Lengkap 1]}{[NPM 1]}
+  \anggota{[Nama Lengkap 2]}{[NPM 2]}
+  \anggota{[Nama Lengkap 3]}{[NPM 3]}
+}
+
+% Sesuaikan jabatan dan jenis nomor identitas dengan ketentuan institusi.
+\newcommand{\NamaSatu}{[Nama Lengkap dan Gelar]}
+\newcommand{\IdSatu}{[Nomor Identitas]}
+\newcommand{\NamaDua}{[Nama Lengkap dan Gelar]}
+\newcommand{\IdDua}{[Nomor Identitas]}
+% Ganti \koordinatorfalse menjadi \koordinatortrue bila perlu pengesahan tambahan.
+\newif\ifkoordinator
+\koordinatorfalse
+\newcommand{\JabatanTambahan}{Koordinator MORRIS IF 26}
+\newcommand{\Koordinator}{[Nama Lengkap dan Gelar]}
+\newcommand{\IdKoordinator}{[Nomor Identitas]}
+
+% ======================= 2. TATA LETAK =======================
+\onehalfspacing
+\setlength{\parindent}{1cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\hyphenpenalty=10000
+\setlist[enumerate]{leftmargin=1cm,itemsep=2pt,topsep=3pt,parsep=0pt}
+\renewcommand{\contentsname}{DAFTAR ISI}
+\renewcommand{\listfigurename}{DAFTAR GAMBAR}
+\renewcommand{\listtablename}{DAFTAR TABEL}
+\renewcommand{\bibname}{DAFTAR PUSTAKA}
+\renewcommand{\figurename}{Gambar}
+\renewcommand{\tablename}{Tabel}
+\captionsetup{labelsep=space,font=normalsize}
+\captionsetup[figure]{hypcap=false,skip=6pt}
+\captionsetup[table]{position=top,skip=0pt}
+\titleformat{\chapter}[display]
+  {\centering\bfseries\fontsize{14}{17}\selectfont}
+  {BAB \Roman{chapter}}{0pt}{}
+\titlespacing*{\chapter}{0pt}{0pt}{16pt}
+\titleformat{\section}{\normalfont\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+% Halaman pembuka memakai gaya plain (tengah bawah), lanjutan kanan atas.
+\makeatletter
+\patchcmd{\l@chapter}{1.0em}{.3em}{}{}
+\newcommand{\ps@lanjutan}{%
+  \def\@oddhead{\hfil\normalfont\thepage}\let\@evenhead\@oddhead
+  \let\@oddfoot\@empty\let\@evenfoot\@empty}
+\newcommand{\daftarlampiran}{\bagian{DAFTAR LAMPIRAN}\@starttoc{lap}}
+\renewcommand{\l@figure}{\@dottedtocline{1}{0pt}{6em}}
+\renewcommand{\l@table}{\@dottedtocline{1}{0pt}{5em}}
+\def\toclevel@lampiran{0}
+\newcommand{\l@lampiran}{\@dottedtocline{1}{0pt}{7em}}
+\renewcommand{\@pnumwidth}{3.5em}
+\renewcommand{\@tocrmarg}{4em}
+\makeatother
+\newcommand{\bagian}[1]{\chapter*{#1}\addcontentsline{toc}{chapter}{#1}}
+% Nomor halaman berlanjut dari Bab I sampai lampiran.
+\newcommand{\mulaibab}[1]{%
+  \clearpage\refstepcounter{chapter}%
+  \chapter*{BAB \Roman{chapter}\\#1}%
+  \addcontentsline{toc}{chapter}{BAB \Roman{chapter}\space #1}}
+\newcounter{lampiran}
+\newcommand{\lampiran}[1]{%
+  \clearpage\refstepcounter{lampiran}%
+  \bagian{Lampiran \arabic{lampiran}. #1}%
+  \addcontentsline{lap}{lampiran}{\protect\numberline{Lampiran \arabic{lampiran}.}#1}}
+
+% Komponen yang dapat dipakai ulang
+\newcommand{\isi}[1]{\par{\raggedright\itshape [#1]\par}}
+\newcommand{\anggota}[2]{#1 & #2\\}
+\newcommand{\penyusun}{%
+  \textbf{\NamaKelompok}\par\smallskip
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{7cm}l@{}}
+    \Anggota
+  \end{tabular}\par}
+\newcommand{\tandatangan}[3]{%
+  \begin{minipage}[t]{.48\linewidth}
+    \centering #1\par\vspace{2.1cm}
+    \textbf{#2}\par #3
+  \end{minipage}}
+% \gambar{berkas}{petunjuk}{judul}{label} — rujuk dengan Gambar~\ref{fig:...}.
+\newcommand{\gambar}[4]{%
+  \par\addvspace{9pt}\noindent
+  \begin{minipage}{\linewidth}
+    \centering
+    \IfFileExists{#1}{%
+      \includegraphics[width=\linewidth,height=.52\textheight,keepaspectratio]{#1}%
+    }{%
+      \fbox{\begin{minipage}[c][2.1cm][c]{.93\linewidth}
+        \centering\itshape #2\par\normalfont\detokenize{#1}
+      \end{minipage}}}
+    \captionof{figure}{#3}\label{#4}
+  \end{minipage}\par\addvspace{6pt}}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+% Tabel panjang menggunakan kepala berulang dan judul lanjutan.
+\newenvironment{datatabel}{%
+  \par\begingroup\singlespacing\fontsize{10}{12}\selectfont
+  \setlength{\tabcolsep}{4pt}\setlength{\LTpre}{6pt}\setlength{\LTpost}{6pt}%
+  \setlength{\LTcapwidth}{\linewidth}%
+}{\endgroup\par}
+\newcommand{\kepalatabel}[3]{%
+  \caption{#1}\label{#2}\\
+  \toprule #3\\\midrule\endfirsthead
+  \caption[]{#1 (Lanjutan)}\\
+  \toprule #3\\\midrule\endhead
+  \bottomrule\endfoot}
+
+\begin{document}
+\pagestyle{plain}
+\pagenumbering{roman}
+
+% ======================= 3. BAGIAN AWAL =======================
+% Sampul
+{\centering
+  {\bfseries\fontsize{14}{17}\selectfont TUGAS PENGGANTI PUNCAK\\MORRIS IF 26\par}
+  \vspace{1cm}
+  \textbf{\JudulLaporan}\par
+  \NamaAplikasi\par
+  \vfill
+  \IfFileExists{\Logo}{\includegraphics[width=5cm,height=5cm,keepaspectratio]{\Logo}}%
+    {\fbox{\parbox[c][4cm][c]{4cm}{\centering Logo\\MORRIS IF 26}}}\par
+  \vfill
+  Disusun oleh\par
+  \penyusun
+  \vfill
+  \bfseries\ProgramStudi\par\Institusi\par\Kota\par\Tahun\par
+}
+
+\bagian{LEMBAR PENGESAHAN}
+{\centering
+  \textbf{\JudulLaporan}\par
+  \NamaAplikasi\par\medskip
+  Laporan ini diajukan sebagai Tugas Pengganti Puncak MORRIS IF 26\\
+  pada \ProgramStudi, \Institusi.\par
+  \vspace{.6cm}
+  Disusun oleh\par
+  \penyusun
+  \vspace{1cm}
+  \Kota, \TanggalSah\par
+  \textbf{Menyetujui}\par\medskip
+  \tandatangan{Figure 1}{\NamaSatu}{\IdSatu}\hfill
+  \tandatangan{Figure 2}{\NamaDua}{\IdDua}\par
+  \ifkoordinator
+    \vspace{.7cm}Mengetahui\par
+    \tandatangan{\JabatanTambahan}{\Koordinator}{\IdKoordinator}\par
+  \fi
+}
+
+\bagian{KATA PENGANTAR}
+\isi{Buka dengan ucapan syukur. Sebutkan judul laporan dan jelaskan tujuan penyusunannya sebagai Tugas Pengganti Puncak MORRIS IF 26.}
+\medskip
+\isi{Jelaskan secara singkat aplikasi yang dianalisis dan manfaat yang diharapkan bagi pembaca.}
+\medskip
+\isi{Sampaikan terima kasih kepada pihak yang membantu dan sebutkan kontribusi mereka.}
+\medskip
+\isi{Tutup dengan menyebutkan keterbatasan laporan dan masukan yang diharapkan.}
+{\raggedleft
+  \vspace{1cm}\Kota, \Tanggal\par
+  \vspace{1.5cm}\NamaKelompok\par
+}
+
+% Daftar diperbarui saat kompilasi. Jangan mengetik nomor halaman manual.
+\tableofcontents
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{\listfigurename}
+\listoffigures
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{\listtablename}
+\listoftables
+
+\bagian{DAFTAR SIMBOL}
+% Sisakan simbol yang digunakan dalam diagram. Tambahkan simbol lain bila perlu.
+\begin{description}[style=multiline,leftmargin=4.5cm,labelwidth=4cm,itemsep=8pt]
+  \item[Oval] Awal atau akhir proses.
+  \item[Persegi panjang] Langkah pengolahan data.
+  \item[Jajar genjang] Masukan atau keluaran.
+  \item[Belah ketupat] Keputusan yang menentukan cabang berikutnya.
+  \item[Anak panah] Arah perpindahan dari satu langkah ke langkah berikutnya.
+\end{description}
+
+\daftarlampiran
+
+% ======================= 4. ISI LAPORAN =======================
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{lanjutan}
+\mulaibab{PENDAHULUAN}
+
+\section{Deskripsi Aplikasi}
+% Kembangkan menjadi sedikitnya satu halaman sesuai templat MORRIS.
+\isi{Uraikan latar belakang penggunaan aplikasi dalam deskripsi minimal satu halaman. Siapa penggunanya, tugas apa yang mereka kerjakan, dan bagaimana prosesnya sebelum memakai aplikasi?}
+\medskip
+\isi{Jelaskan kendala yang muncul. Berikan contoh kejadian atau data pendukung dan cantumkan sumbernya.}
+\medskip
+\isi{Perkenalkan aplikasi, platform, fitur utama, dan batas cakupannya. Tunjukkan bagaimana pengguna menyelesaikan satu tugas dari awal hingga memperoleh hasil.}
+\medskip
+\isi{Jelaskan hubungan setiap fitur utama dengan kendala pengguna. Bedakan manfaat yang diharapkan dan manfaat yang sudah teruji.}
+
+\section{Identifikasi Masalah}
+\begin{enumerate}
+  \item {[Kendala pertama, pihak yang terdampak, dan akibatnya.]}
+  \item {[Kendala kedua beserta penyebab atau bukti pendukung.]}
+\end{enumerate}
+
+\section{Tujuan}
+\begin{enumerate}
+  \item {[Hasil yang ingin dicapai untuk mengatasi masalah pertama.]}
+  \item {[Hasil yang ingin dicapai untuk mengatasi masalah kedua.]}
+\end{enumerate}
+% Gunakan urutan yang sama untuk masalah, tujuan, pengujian, dan kesimpulan.
+
+\mulaibab{PERANCANGAN APLIKASI}
+
+\section{Analisis}
+\isi{Jelaskan proses bisnis dari sudut pandang pengguna. Sebutkan pelaku, pemicu, data yang dibutuhkan, dan hasil akhir setiap tahap.}
+
+\subsection{Analisis Fungsional}
+\isi{Uraikan tindakan yang dapat dilakukan setiap jenis pengguna. Jelaskan syarat awal, masukan, respons aplikasi, serta kondisi ketika tindakan ditolak.}
+
+\subsection{Analisis Nonfungsional}
+\isi{Tentukan kebutuhan kualitas yang relevan, seperti waktu respons, keamanan, atau kemudahan penggunaan. Nyatakan kriteria yang dapat diuji dan cara mengukurnya.}
+
+\gambar{flowchart.png}{Sisipkan diagram alir fungsi dan pemeriksaan kebutuhan kualitas.}
+  {Diagram Alir Kebutuhan Aplikasi}{fig:alur}
+
+\isi{Jelaskan setiap percabangan pada Gambar~\ref{fig:alur}. Tunjukkan kapan sistem memeriksa suatu syarat dan apa yang terjadi jika syarat itu tidak terpenuhi.}
+
+\section{Perancangan}
+\subsection{Struktur Menu}
+\gambar{menu.png}{Tampilkan hubungan menu utama dan submenu.}
+  {Struktur Menu}{fig:menu}
+\isi{Jelaskan jalur menuju fitur utama dan pembatasan akses untuk setiap peran.}
+
+\subsection{Antarmuka}
+\gambar{antarmuka.png}{Sisipkan rancangan layar atau tangkapan layar aplikasi.}
+  {Rancangan Antarmuka}{fig:antarmuka}
+\isi{Jelaskan fungsi setiap kolom dan tombol, aturan validasi, pesan kesalahan, serta hasil yang ditampilkan.}
+
+\subsection{Struktur Basis Data}
+\isi{Jelaskan entitas, atribut, kunci utama, kunci asing, dan relasi antartabel. Jika aplikasi tidak memakai basis data, jelaskan cara data disimpan dan diakses.}
+\gambar{relasi.png}{Sisipkan diagram relasi data jika digunakan.}
+  {Relasi Antartabel}{fig:relasi}
+
+\subsection{Logika Fungsi dan Algoritma}
+\isi{Pilih satu fungsi. Tuliskan masukan, urutan operasi, percabangan, pengulangan, dan keluaran. Telusuri satu contoh data hingga memperoleh hasil. Ulangi untuk fungsi lainnya.}
+
+\mulaibab{IMPLEMENTASI DAN PENGUJIAN}
+
+\section{Implementasi}
+\isi{Sebutkan bahasa pemrograman, pustaka, dan lingkungan eksekusi. Jelaskan hubungan modul yang diimplementasikan dengan rancangan pada Bab II.}
+
+\subsection{Implementasi [Nama Fungsi]}
+% Ulangi subbagian ini untuk setiap fungsi. Ganti kedua baris contoh dengan kode.
+\isi{Sebutkan nama berkas, fungsi, dan tujuan kode berikut.}
+\begin{verbatim}
+[Baris kode pertama]
+[Baris kode kedua]
+\end{verbatim}
+\begin{description}[leftmargin=2.2cm,style=multiline,labelwidth=1.9cm]
+  \item[Baris 1] [Jelaskan nilai masukan, asal data, serta operasi pada baris ini.]
+  \item[Baris 2] [Jelaskan perubahan nilai, hasil operasi, dan penggunaan hasil pada langkah berikutnya.]
+\end{description}
+% Bahas setiap baris kode, termasuk validasi, kondisi gagal, dan keluaran.
+
+\section{Pengujian}
+\isi{Jelaskan perangkat, kondisi awal, dan langkah pengujian. Bandingkan hasil aktual dengan kriteria keberhasilan setiap fitur pada Tabel~\ref{tab:pengujian}.}
+
+% Salin baris data di dalam longtable. Kepala tabel berulang otomatis.
+\begin{datatabel}
+\begin{longtable}{@{}P{2.2cm}P{2.4cm}P{3.4cm}P{3cm}P{2.3cm}@{}}
+  \kepalatabel{Hasil Pengujian}{tab:pengujian}
+    {\textbf{Fitur} & \textbf{Masukan} & \textbf{Hasil yang Diharapkan} &
+     \textbf{Hasil Aktual} & \textbf{Status}}
+  {[Fitur]} & [Data valid] & [Target] & [Hasil uji] & [Lulus/Gagal] \\
+  \midrule
+  {[Fitur]} & [Data tidak valid] & [Respons yang diharapkan] & [Hasil uji] & [Lulus/Gagal] \\
+\end{longtable}
+\end{datatabel}
+
+\isi{Jelaskan hasil yang berbeda dari target, penyebab yang telah diketahui, serta hasil pengujian ulang bila ada.}
+
+\mulaibab{KESIMPULAN DAN SARAN}
+
+\section{Kesimpulan}
+\isi{Jawab setiap tujuan pada Bab I dengan merujuk pada hasil analisis dan pengujian. Nyatakan fitur yang memenuhi target dan batasan yang masih ditemukan.}
+
+\section{Saran}
+\isi{Pilih kendala yang belum teratasi. Usulkan perbaikan yang spesifik, alasan prioritasnya, dan cara memeriksa keberhasilan perbaikan tersebut.}
+
+% ======================= 5. BAGIAN AKHIR =======================
+\clearpage
+% Urutkan sumber sesuai kemunculan pertama. Gunakan \cite{situs} untuk
+% merujuk kembali ke sumber yang sama. Hapus contoh yang tidak dikutip.
+\begin{thebibliography}{99}
+\addcontentsline{toc}{chapter}{\bibname}
+\setlength{\itemsep}{10pt}
+\raggedright
+\bibitem{situs}
+{[Nama pengembang]. “[Judul halaman].” [Nama situs]. [Tanggal publikasi]. [Online]. [URL]}
+
+\bibitem{artikel}
+{[Inisial dan nama belakang], “[Judul artikel],” \textit{[Singkatan nama jurnal]}, vol. [volume], no. [nomor], pp. [awal]–[akhir], [tahun], [DOI].}
+
+\bibitem{buku}
+{[Inisial dan nama belakang], \textit{[Judul buku]}, [nomor] ed. [Kota], [Negara]: [Penerbit], [tahun].}
+\end{thebibliography}
+
+\bagian{GLOSARIUM TEKNIS DAN NONTEKNIS}
+% Urutkan istilah berdasarkan abjad di setiap bagian.
+\section*{Istilah Teknis}
+\begin{description}
+  \item[{[Istilah teknis]}] [Arti istilah dalam aplikasi dan contoh penggunaannya.]
+\end{description}
+
+\section*{Istilah Nonteknis}
+\begin{description}
+  \item[{[Istilah nonteknis]}] [Jelaskan istilah yang digunakan oleh pengguna dalam proses bisnis.]
+\end{description}
+
+% Setiap \lampiran membuka halaman baru dan mengisi daftar lampiran.
+\lampiran{[Judul Lampiran]}
+\isi{Sisipkan dokumen, tangkapan layar, atau bukti pengujian. Sebutkan fitur dan skenario yang terkait dengan bukti tersebut.}
+% \lampiran{[Judul Lampiran Berikutnya]}
+
+\end{document}
